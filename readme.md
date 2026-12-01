@@ -2,7 +2,7 @@
 
 Andre ( Back End )
 
-Angeline ( Front End + Documentation )
+Angeline ( Documentation )
 
 Harry Ermawan ( Back End + Front End ) [Project Leader]
 
