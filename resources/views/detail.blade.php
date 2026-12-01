@@ -25,7 +25,8 @@
                             {{--@else--}}
                                 {{--<dd> - </dd>--}}
                             {{--@endif--}}
-                        {{--</dl>--}}
+                            <dd> - </dd>
+                        </dl>
                         {{--<form method="POST" action="/addRate" enctype="multipart/form-data">--}}
                             {{--<input type="hidden" name="_token" value="{{ csrf_token() }}">--}}
                             {{--<input type="hidden" name="id" value="{{$game->id}}">--}}
@@ -67,5 +68,6 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection

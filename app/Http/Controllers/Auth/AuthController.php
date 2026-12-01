@@ -2,86 +2,95 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\User;
-use App\Role;
-use Validator;
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\ThrottlesLogins;
-use Illuminate\Foundation\Auth\AuthenticatesAndRegistersUsers;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 
+/*
+| Login / registration. Ported from Laravel 5.2's AuthenticatesAndRegistersUsers
+| trait (removed from the framework) keeping the same views, rules and redirects.
+*/
 class AuthController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Registration & Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users, as well as the
-    | authentication of existing users. By default, this controller uses
-    | a simple trait to add these behaviors. Why don't you explore it?
-    |
-    */
-
-    use AuthenticatesAndRegistersUsers, ThrottlesLogins;
-
-    /**
-     * Where to redirect users after login / registration.
-     *
-     * @var string
-     */
+    /** Where to redirect users after login / registration. */
     protected $redirectTo = '/';
 
-    /**
-     * Create a new authentication controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function showLoginForm()
     {
-        $this->middleware($this->guestMiddleware(), ['except' => 'logout']);
+        return view('auth.login');
     }
 
-    /**
-     * Get a validator for an incoming registration request.
-     *
-     * @param  array  $data
-     * @return \Illuminate\Contracts\Validation\Validator
-     */
-    protected function validator(array $data)
+    public function login(Request $request)
     {
-        return Validator::make($data, [
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $key = 'login|'.strtolower((string) $request->input('email')).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages([
+                'email' => 'Too many login attempts. Please try again in '.RateLimiter::availableIn($key).' seconds.',
+            ]);
+        }
+
+        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            RateLimiter::clear($key);
+            $request->session()->regenerate();
+
+            return redirect()->intended(url($this->redirectTo));
+        }
+
+        RateLimiter::hit($key, 60);
+
+        return back()
+            ->withInput($request->only('email', 'remember'))
+            ->withErrors(['email' => 'These credentials do not match our records.']);
+    }
+
+    public function showRegistrationForm()
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $data = $request->validate([
             'name' => 'required|max:255|min:5',
             'email' => 'required|email|max:255|unique:users',
             'password' => 'required|min:5|alpha_num|confirmed',
-            'dob' => 'required|before:-12 years',
-            'pp' => 'required||image',
+            'dob' => 'required|date|before:-12 years',
+            'pp' => 'required|'.self::IMAGE_RULE,
         ]);
-    }
-
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @param  array  $data
-     * @return User
-     */
-    protected function create(array $data)
-    {
 
         $user = User::create([
             'email' => $data['email'],
             'password' => bcrypt($data['password']),
             'name' => $data['name'],
             'dob' => $data['dob'],
-            'pp' => $data['pp'],
-            'role' => $data['role'],
+            'pp' => $this->storePicture($request->file('pp'), 'users'),
+            // Self-registration always creates a member; the role is not taken from the form.
+            'role' => 'member',
         ]);
 
-        $user->roles()->attach(Role::where('name','member')->first());
+        $user->roles()->attach(Role::where('name', 'member')->first());
 
+        Auth::login($user);
+        $request->session()->regenerate();
 
-        $fname = $data['pp']->getClientOriginalName();
-        $upload = $data['pp']->move('users', $fname);
-        $user->update(['pp' => 'users/'.$fname]);
-        return $user;
+        return redirect(url($this->redirectTo));
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect(url('/'));
     }
 }

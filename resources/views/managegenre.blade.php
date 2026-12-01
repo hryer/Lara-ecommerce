@@ -6,6 +6,9 @@
             <div class="col-md-12">
                 <h2>Manage Genre</h2>
             </div>
+            @if (session('error'))
+                <div class="col-sm-12"><div class="alert alert-warning">{{ session('error') }}</div></div>
+            @endif
             <div class="col-sm-12">
                 <a  class="btn btn-success" href="{{url('/newgenre')}}"><h4>Add New Genre</h4></a>
             </div>

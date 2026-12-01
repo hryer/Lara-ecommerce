@@ -1,58 +1,45 @@
 <?php
 
-/**
- * Laravel - A PHP Framework For Web Artisans
- *
- * @package  Laravel
- * @author   Taylor Otwell <taylorotwell@gmail.com>
- */
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 
-/*
-|--------------------------------------------------------------------------
-| Register The Auto Loader
-|--------------------------------------------------------------------------
-|
-| Composer provides a convenient, automatically generated class loader for
-| our application. We just need to utilize it! We'll simply require it
-| into the script here so that we don't have to worry about manual
-| loading any of our classes later on. It feels nice to relax.
-|
-*/
+define('LARAVEL_START', microtime(true));
 
-require __DIR__.'/../bootstrap/autoload.php';
+// Determine if the application is in maintenance mode...
+if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+    require $maintenance;
+}
 
-/*
-|--------------------------------------------------------------------------
-| Turn On The Lights
-|--------------------------------------------------------------------------
-|
-| We need to illuminate PHP development, so let us turn on the lights.
-| This bootstraps the framework and gets it ready for use, then it
-| will load up this application so that we can run it and send
-| the responses back to the browser and delight our users.
-|
-*/
+// Register the Composer autoloader...
+require __DIR__.'/../vendor/autoload.php';
 
+// Behind the edge proxy the app is public at APP_URL (e.g.
+// https://madlabs.tech/demo/orizin-gamestores) but the proxy strips the
+// prefix. Re-add it to the request so that every URL Laravel derives from the
+// request itself (back(), url()->previous(), intended redirects) carries the
+// public scheme, host and prefix; routing still sees the unprefixed path.
+(function () {
+    $appUrl = getenv('APP_URL') ?: '';
+    $parts = $appUrl !== '' ? parse_url($appUrl) : false;
+    if (! $parts || empty($parts['host'])) {
+        return;
+    }
+    $base = rtrim(getenv('BASE_PATH') ?: ($parts['path'] ?? ''), '/');
+    $_SERVER['HTTP_HOST'] = $parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+    $_SERVER['SERVER_NAME'] = $parts['host'];
+    $https = ($parts['scheme'] ?? 'http') === 'https';
+    $_SERVER['HTTPS'] = $https ? 'on' : 'off';
+    $_SERVER['SERVER_PORT'] = $parts['port'] ?? ($https ? 443 : 80);
+    unset($_SERVER['HTTP_X_FORWARDED_HOST'], $_SERVER['HTTP_X_FORWARDED_PORT'], $_SERVER['HTTP_X_FORWARDED_PROTO'], $_SERVER['HTTP_X_FORWARDED_PREFIX']);
+    if ($base !== '' && isset($_SERVER['REQUEST_URI'])) {
+        $_SERVER['REQUEST_URI'] = $base.$_SERVER['REQUEST_URI'];
+        $_SERVER['SCRIPT_NAME'] = $base.'/index.php';
+        $_SERVER['PHP_SELF'] = $base.'/index.php';
+    }
+})();
+
+// Bootstrap Laravel and handle the request...
+/** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
-/*
-|--------------------------------------------------------------------------
-| Run The Application
-|--------------------------------------------------------------------------
-|
-| Once we have the application, we can handle the incoming request
-| through the kernel, and send the associated response back to
-| the client's browser allowing them to enjoy the creative
-| and wonderful application we have prepared for them.
-|
-*/
-
-$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-
-$response = $kernel->handle(
-    $request = Illuminate\Http\Request::capture()
-);
-
-$response->send();
-
-$kernel->terminate($request, $response);
+$app->handleRequest(Request::capture());

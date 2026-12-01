@@ -62,7 +62,7 @@
                                 <div class="col-md-8">
                                     <select name="genre" id="genre" required>
                                         @foreach($genres as $genre)
-                                            <option value="{{$genre->id}}">{{$genre->name}}</option>
+                                            <option value="{{$genre->id}}" {{ $genre->id == $game->genre_id ? 'selected' : '' }}>{{$genre->name}}</option>
 
                                         @endforeach
                                     </select>
@@ -80,7 +80,8 @@
                                 <div class="row"></div>
                                 <div class="col-md-2"></div>
                                 <div class="col-md-8">
-                                    <input id="picture" type="file" class="form-control" name="picture" required>
+                                    <input id="picture" type="file" class="form-control" name="picture" accept="image/*">
+                                    <span class="help-block">Leave empty to keep the current picture.</span>
                                     <input type="hidden" name="update_id" value="{{$game->id}}">
                                     
                                     @if ($errors->has('picture'))

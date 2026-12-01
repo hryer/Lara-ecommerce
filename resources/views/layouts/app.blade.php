@@ -192,7 +192,7 @@
                                 <li><a href="{{ url('/logout') }}">Logout</a></li>
                             </ul>
                         </li>
-                    @elseif (Auth::user()->role='admin')
+                    @elseif (Auth::user()->role=='admin')
                         <li><a href="">Hi, {{ Auth::user()->name }}</a></li>
                         <li class="dropdown">
                             <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">

@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Genre;
+use App\Models\Game;
+use App\Models\Genre;
 use Illuminate\Http\Request;
 
-use App\Http\Requests;
-use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\Validator;
 
 class GenreController extends Controller
@@ -49,18 +48,26 @@ class GenreController extends Controller
 
     public function updateView($id)
     {
-        $genre = Genre::find ($id);
+        $genre = Genre::findOrFail($id);
 
         return view ('updategenre') -> with(
             ['genre' => $genre]
         );
     }
 
-    public function updateGenre($id)
+    public function updateGenre($id, Request $r)
     {
-        $genre = Genre::find($id);
+        $validation = Validator::make($r->all(), [
+            'name' => 'required|min:3|max:255',
+        ]);
 
-        $genre-> name = Input::get('name');
+        if($validation->fails()){
+            return redirect()->back()->withErrors($validation);
+        }
+
+        $genre = Genre::findOrFail($id);
+
+        $genre-> name = $r->input('name');
 
         $genre->save();
 
@@ -69,7 +76,12 @@ class GenreController extends Controller
 
     public function delete($id)
     {
-        $genre = Genre::find($id);
+        $genre = Genre::findOrFail($id);
+
+        // games.genre_id references genres without ON DELETE; refuse instead of a 500.
+        if (Game::where('genre_id', $genre->id)->exists()) {
+            return redirect('managegenre')->with('error', 'Genre "'.$genre->name.'" still has games and cannot be deleted.');
+        }
 
         $genre->delete();
 

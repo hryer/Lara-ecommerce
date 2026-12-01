@@ -16,13 +16,13 @@ class CheckRole
     public function handle($request, Closure $next)
     {
         if ($request->user() === null) {
-            return response("Ga boleh masuk gan", 401);
+            return redirect()->guest(url('/login'));
         }
         $actions = $request->route()->getAction();
         $roles = isset($actions['roles']) ? $actions['roles'] : null;
-        if ($request->user()->hasAnyRole($roles) || !$roles) {
+        if (!$roles || $request->user()->hasAnyRole($roles)) {
             return $next($request);
         }
-        return response("Ga boleh masuk gan", 401);
+        return response("Ga boleh masuk gan", 403);
     }
 }

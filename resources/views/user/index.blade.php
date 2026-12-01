@@ -6,6 +6,9 @@
             <div class="col-md-12">
                 <h2>Manage Users</h2>
             </div>
+            @if (session('error'))
+                <div class="col-sm-12"><div class="alert alert-warning">{{ session('error') }}</div></div>
+            @endif
             <div class="col-sm-12">
                 <a  class="btn btn-success" href="{{url('/newuser')}}"><h4>Add New User</h4></a>
             </div>
@@ -22,19 +25,19 @@
 
                     <th>Action</th>
                 </tr>
-                {{--*/ $i = 1;  /*--}}
+                @php $i = 1; @endphp
 
                 @foreach($users as $u)
                     <form action="{{ url('/assignRole') }}" method="post">
 
                     <tr>
-                        <td>{{--*/ echo $i++;  /*--}}</td>
+                        <td>{{ $i++ }}</td>
                         <td>{{$u->name}}</td>
                         <td>{{$u->email}}</td>
                         <td>{{$u->dob}}</td>
                         <td>{{$u->pp}}</td>
                         <input type="hidden" name="email" value="{{ $u->email }}">
-                        <td><input type="checkbox" {{ $u->hasRole('Member') ? 'checked' : '' }} name="role_user"></td>
+                        <td><input type="checkbox" {{ $u->hasRole('Member') ? 'checked' : '' }} name="role_member"></td>
                         <td><input type="checkbox" {{ $u->hasRole('Admin') ? 'checked' : '' }} name="role_admin"></td>
                         <td>
                             {{ csrf_field() }}

@@ -9,7 +9,7 @@
             <div class="col"></div>
             <div class="col">
                 <div id="pp-profile">
-                    <img src="{{ $user->pp }}" alt="">
+                    <img src="{{ asset($user->pp) }}" alt="">
                 </div>
             </div>
             <br>

@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Game;
-use App\Genre;
-use App\Rating;
+use App\Models\Game;
+use App\Models\Genre;
+use App\Models\Rating;
 use Illuminate\Http\Request;
 
-use App\Http\Requests;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\Validator;
 
 class GameController extends Controller
@@ -31,17 +29,15 @@ class GameController extends Controller
 
         $games = Game::paginate($itemPerPage);
         $genres = Genre::all();
+        $search = (string) $request->input('search', '');
 
         if(isset($request->by)){
             if($request->by == 'name'){
-                $games = Game::where('name', 'like', "%$request->search%")->paginate($itemPerPage);
+                $games = Game::where('name', 'like', "%$search%")->paginate($itemPerPage);
             }
             else if($request->by == 'genre'){
-                $genres = Genre::where('name','like', "%$request->search%")->get()
-                    ->map(function ($genre) {
-                        return $genre->id;
-                    });
-                $games = Game::whereIn('genre_id', $genres)->paginate($itemPerPage);
+                $genreIds = Genre::where('name','like', "%$search%")->pluck('id');
+                $games = Game::whereIn('genre_id', $genreIds)->paginate($itemPerPage);
             }
         }
         return view('store', compact('games', 'action','genres'));
@@ -49,7 +45,7 @@ class GameController extends Controller
     }
 
     public function detail($id){
-        $game = Game::find($id);
+        $game = Game::findOrFail($id);
 //        $rate = Rating::where("game_id","=",$id)->avg("rating");
 //
 //        if($rate == null){
@@ -78,15 +74,17 @@ class GameController extends Controller
     {
         $rules = [
             'name' => 'required|min:3|max:255',
-            'price' =>'required|min:1|numeric',
-            'picture' => 'required|image'
+            'price' =>'required|integer|min:1',
+            'rdate' => 'required|date',
+            'genre' => 'required|exists:genres,id',
+            'picture' => 'required|'.self::IMAGE_RULE,
         ];
 
         //validasi
         $validation = Validator::make($r->all(), $rules);
 
         if($validation->fails()){
-            return redirect()->back()->withErrors($validation);
+            return redirect()->back()->withErrors($validation)->withInput();
         }
         $game = new Game();
 
@@ -94,10 +92,7 @@ class GameController extends Controller
         $game->price = $r->price;
         $game->rdate = $r->rdate;
         $game->genre_id = $r->genre;
-        $image = Input::file('picture');
-        $file_name = $image->getClientOriginalName();
-        $upload = Input::file('picture')->move('games', $file_name);
-        $game->picture = 'games/'.$file_name;
+        $game->picture = $this->storePicture($r->file('picture'), 'games');
         $game->save();
 
         return redirect('managegame');
@@ -106,7 +101,7 @@ class GameController extends Controller
 
     public function updateView($id)
     {
-        $game = Game::find ($id);
+        $game = Game::findOrFail($id);
         $genres = Genre::all();
 
         return view ('updategame',compact('game','genres'));
@@ -114,15 +109,29 @@ class GameController extends Controller
 
     public function updateGame(Request $r)
     {
+        $validation = Validator::make($r->all(), [
+            'update_id' => 'required|exists:games,id',
+            'name' => 'required|min:3|max:255',
+            'price' =>'required|integer|min:1',
+            'rdate' => 'required|date',
+            'genre' => 'required|exists:genres,id',
+            'picture' => 'nullable|'.self::IMAGE_RULE,
+        ]);
 
+        if($validation->fails()){
+            return redirect()->back()->withErrors($validation)->withInput();
+        }
 
-        $game = Game::find($r->update_id);
+        $game = Game::findOrFail($r->update_id);
 
         $game-> name = $r->name;
         $game-> price = $r->price;
         $game-> genre_id = $r->genre;
         $game-> rdate = $r->rdate;
-        $game->picture = 'games/'.$r->picture;
+        // The picture is optional on update: keep the current one if none is uploaded.
+        if ($r->hasFile('picture')) {
+            $game->picture = $this->storePicture($r->file('picture'), 'games');
+        }
 
         $game->save();
 
@@ -131,7 +140,7 @@ class GameController extends Controller
 
     public function delete($id)
     {
-        $game = Game::find($id);
+        $game = Game::findOrFail($id);
 
         $game->delete();
 

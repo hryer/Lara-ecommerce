@@ -7,6 +7,28 @@
             <div class="panel panel-default">
                 <div class="panel-heading">Login</div>
                 <div class="panel-body">
+                    <div class="alert alert-info" id="demo-login" style="margin-bottom: 20px;">
+                        <strong>Demo</strong> &mdash; this is a public demo, use one of these accounts
+                        (data is reset every night):
+                        <table class="table table-condensed" style="margin: 10px 0 0; background: transparent;">
+                            <tr>
+                                <td><b>Admin</b></td>
+                                <td>admin@gmail.com</td>
+                                <td>admin123</td>
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-xs btn-primary demo-fill" data-email="admin@gmail.com" data-password="admin123">Use admin</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><b>Member</b></td>
+                                <td>member@gmail.com</td>
+                                <td>member123</td>
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-xs btn-primary demo-fill" data-email="member@gmail.com" data-password="member123">Use member</button>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                     <form class="form-horizontal" role="form" method="POST" action="{{ url('/login') }}">
                         {{ csrf_field() }}
 
@@ -54,7 +76,6 @@
                                     Login
                                 </button>
 
-                                <a class="btn btn-link" href="{{ url('/password/reset') }}">Forgot Your Password?</a>
                             </div>
                         </div>
                     </form>
@@ -63,4 +84,12 @@
         </div>
     </div>
 </div>
+<script>
+    document.querySelectorAll('.demo-fill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('email').value = btn.getAttribute('data-email');
+            document.getElementById('password').value = btn.getAttribute('data-password');
+        });
+    });
+</script>
 @endsection

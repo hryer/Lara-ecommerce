@@ -3,19 +3,23 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Transaction;
-use App\Http\Requests;
+use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 
 class TransactionController extends Controller
 {
     public function insert(Request $r){
 
-        $transaction = new Transaction();
-        $transaction->user_id = $r->user_id;
-        $transaction->save();
+        $cart = CartController::items();
 
-        $cart = session('cart');
+        if (count($cart) === 0) {
+            return back();
+        }
+
+        $transaction = new Transaction();
+        // The buyer is the logged-in user, not a value posted by the form.
+        $transaction->user_id = Auth::id();
+        $transaction->save();
 
         for($i = 0 ; $i < count($cart) ; $i++){
             $product_id = $cart[$i]['game']->id;
@@ -32,11 +36,7 @@ class TransactionController extends Controller
 
         $action = $request->action;
 
-
-        $transactions = Transaction::all();
-
-
-
+        $transactions = Transaction::with('user')->get();
 
         return view('transaction.index', compact('action', 'transactions'));
     }
@@ -46,14 +46,12 @@ class TransactionController extends Controller
 
         $transactions = Transaction::where('user_id', Auth::user()->id)->get();
 
-
-
         return view('transaction.user', compact('action', 'transactions'));
     }
 
     public function delete($id){
 
-        $transaction = Transaction::find($id);
+        $transaction = Transaction::findOrFail($id);
         $transaction->delete();
 
         return back();
@@ -61,7 +59,7 @@ class TransactionController extends Controller
 
     public function detail($id){
 
-        $transaction = Transaction::find($id);
+        $transaction = Transaction::findOrFail($id);
 
         return view('transaction.detail', compact('transaction'));
     }

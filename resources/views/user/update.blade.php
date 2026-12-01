@@ -69,7 +69,7 @@
                                 <div class="row"></div>
                                 <div class="col-md-2"></div>
                                 <div class="col-md-8">
-                                    <input id="dob" type="date" class="form-control" name="dob" placeholder="01/01/1997" value="{{$user->name}}" required autofocus>
+                                    <input id="dob" type="date" class="form-control" name="dob" placeholder="01/01/1997" value="{{$user->dob}}" required autofocus>
 
                                     @if ($errors->has('dob'))
                                         <span class="help-block">
@@ -99,9 +99,12 @@
                             <div class="form-group">
                                 <div class="col-md-4 col-md-offset-2">
                                     <label for="role">Role</label>
-                                    <input type="text" name="role" value="member">
+                                    <select name="role">
+                                        <option value="member" {{ $user->role == 'member' ? 'selected' : '' }}>member</option>
+                                        <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>admin</option>
+                                    </select>
                                     <button type="submit" class="btn btn-primary">
-                                        Sign Up
+                                        Update
                                     </button>
                                 </div>
                             </div>
