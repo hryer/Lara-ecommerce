@@ -4,21 +4,37 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use App\Http\Requests;
-use App\Game;
+use App\Models\Game;
 
 class CartController extends Controller
 {
+    /**
+     * The session keeps only [game_id, quantity] pairs; this loads the games
+     * (dropping any that no longer exist) in the shape the views expect.
+     */
+    public static function items(): array
+    {
+        $cart = [];
+        foreach ((array) session('cart', []) as $line) {
+            $game = Game::find($line['game_id'] ?? null);
+            if ($game) {
+                $cart[] = ['game' => $game, 'quantity' => (int) $line['quantity']];
+            }
+        }
+
+        return $cart;
+    }
+
     public function index(){
 
-        $cart = session('cart');
+        $cart = self::items();
 
         return view('cartview', compact('cart'));
     }
 
     private function inCart($cart, $id){
         for($i = 0 ; $i < count($cart) ; $i++){
-            if($cart[$i]['game']->id == $id)
+            if($cart[$i]['game_id'] == $id)
                 return $i;
         }
 
@@ -27,35 +43,35 @@ class CartController extends Controller
 
     public function insert(Request $request){
 
-        $this->validate($request, [
-            'quantity' => 'required|integer|min:1',
+        $request->validate([
+            'quantity' => 'required|integer|min:1|max:1000',
+            'game_id' => 'required|integer|exists:games,id',
         ]);
 
-        $cart = session('cart');
+        $cart = (array) session('cart', []);
 
         $index = $this->inCart($cart, $request->game_id);
         if($index !== false){
-            $cart[$index]['quantity'] += $request->quantity;
-
-            $request->session()->put('cart', $cart);
+            $cart[$index]['quantity'] += (int) $request->quantity;
         }else{
-            $product = [
-                'game' => Game::find($request->game_id),
-                'quantity' => $request->quantity,
+            $cart[] = [
+                'game_id' => (int) $request->game_id,
+                'quantity' => (int) $request->quantity,
             ];
-
-            $request->session()->push('cart', $product);
         }
+        $request->session()->put('cart', $cart);
 
         return back();
     }
 
     public function delete($id, Request $request){
-        $cart = session('cart');
+        $cart = (array) session('cart', []);
 
         $index = $this->inCart($cart, $id);
 
-        array_splice($cart, $index, 1);
+        if ($index !== false) {
+            array_splice($cart, $index, 1);
+        }
 
         $request->session()->put('cart', $cart);
 
