@@ -20,7 +20,10 @@
                             </tr>
                             </thead>
 
-                            {{--*/ $totalQty = 0; $totalPrice = 0; /*--}}
+                            @php
+                                $totalQty = 0;
+                                $totalPrice = 0;
+                            @endphp
                             @for($i = 0 ; $i < count($cart) ; $i++)
                                 <tr>
                                     <td><img src="{{ asset($cart[$i]['game']->picture) }}" width="100px"></td>
@@ -36,10 +39,10 @@
                                         </form>
                                     </td>
 
-                                    {{--*/
+                                    @php
                                         $totalQty += $cart[$i]['quantity'];
-                                        $totalPrice = $cart[$i]['game']->price * $cart[$i]['quantity']
-                                    /*--}}
+                                        $totalPrice += $cart[$i]['game']->price * $cart[$i]['quantity'];
+                                    @endphp
                                 </tr>
                             @endfor
                         </table>
@@ -50,13 +53,18 @@
                         <div class="lead text-center">
                             Total Price : {{ $totalPrice }}
                         </div>
+                        @if(count($cart) > 0)
                         <div class="text-center">
                             <form action="{{ url('/transaction') }}" method="POST">
                                 {{ csrf_field() }}
-                                <input type="hidden" value="{{ Auth::user()->id }}" name="user_id">
                                 <button class="btn btn-lg btn-primary">Check Out</button>
                             </form>
                         </div>
+                        @else
+                        <div class="text-center">
+                            Your cart is empty. <a href="{{ url('/store') }}">Browse the store</a>
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>

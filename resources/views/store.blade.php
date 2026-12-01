@@ -16,12 +16,8 @@
                 <h4>GENRE</h4>
                 <ul style="list-style-type: none">
                     @foreach($genres as $genre)
-                    <li><a href="#" style="">{{$genre->name}}</a></li>
-                        <select class="hidden form-control" name="by">
-                            <option value="genre">Name</option>
-                        </select>
-
-                        @endforeach
+                    <li><a href="{{ url('/store').'?'.http_build_query(['by' => 'genre', 'search' => $genre->name]) }}" style="">{{$genre->name}}</a></li>
+                    @endforeach
                 </ul>
                 <h4>NAME</h4>
                 <input id="search" name="search" type="text" style="width: 60%;align:left" placeholder="Type here..."><br>
@@ -50,13 +46,13 @@
                         <div id="product">
                             <div id="gambar">
                                 @if(Auth::guest() or Auth::user()->role=='admin')
-                                <img src="{{$g->picture}}" alt="">
+                                <img src="{{ asset($g->picture) }}" alt="">
                                 <br>
                                 <span>{{$g->name}}</span>
                                 <br>
                                 <span id="harga">Rp. {{$g->price}}</span>
                                 @elseif (Auth::user()->role=='member')
-                                    <img src="{{$g->picture}}" alt="">
+                                    <img src="{{ asset($g->picture) }}" alt="">
                                     <br>
                                     <span>{{$g->name}}</span>
                                     <br>

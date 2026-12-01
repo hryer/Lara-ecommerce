@@ -19,13 +19,13 @@
                 <div class="col-md-3">
                     <div id="gambar">
                         @if(Auth::guest() or Auth::user()->role=='admin')
-                        <img src="{{$g->picture}}" alt="">
+                        <img src="{{ asset($g->picture) }}" alt="">
                         <br>
                         <span>{{$g->name}}</span>
                         <br>
                         <span id="harga">Rp. {{$g->price}}</span>
                             @elseif (Auth::user()->role=='member')
-                            <img src="{{$g->picture}}" alt="">
+                            <img src="{{ asset($g->picture) }}" alt="">
                             <br>
                             <span>{{$g->name}}</span>
                             <br>

@@ -17,7 +17,7 @@
                         <div class="col-md-4">
                             <div id="product">
                                 <div id="gambar">
-                                    <img src="{{$g->picture}}" alt="">
+                                    <img src="{{ asset($g->picture) }}" alt="">
                                     <br>
                                     <span>{{$g->name}}</span>
                                     <br>
