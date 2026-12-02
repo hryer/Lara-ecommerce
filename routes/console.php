@@ -26,7 +26,9 @@ Artisan::command('demo:init {--timeout=60}', function () {
         }
     }
 
-    if (count(Schema::getTables()) === 0) {
+    // Only look at this app's own database: getTables() without a schema
+    // lists every database the user can see.
+    if (count(Schema::getTables(DB::connection()->getDatabaseName())) === 0) {
         $this->info('Empty database: installing schema and demo data.');
         $this->call('migrate', ['--force' => true, '--seed' => true]);
     } else {

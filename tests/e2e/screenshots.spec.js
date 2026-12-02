@@ -24,11 +24,13 @@ test.describe.configure({ mode: 'serial' });
 async function settle(page) {
   await page.waitForLoadState('load');
   await page.evaluate(async () => {
+    // Full-page shots: load lazy images too.
+    document.querySelectorAll('img[loading=lazy]').forEach((img) => { img.loading = 'eager'; });
     await document.fonts.ready;
     await Promise.all(
       Array.from(document.images)
         .filter((img) => !img.complete)
-        .map((img) => new Promise((r) => { img.onload = img.onerror = r; })),
+        .map((img) => new Promise((r) => { img.onload = img.onerror = r; setTimeout(r, 5000); })),
     );
   });
 }

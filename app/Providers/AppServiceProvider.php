@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Compilers\BladeCompiler;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -43,7 +43,11 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('pagination::orizin');
 
         // @rupiah($amount) -> "Rp 299.000"
-        Blade::directive('rupiah', fn ($amount) => "<?php echo 'Rp '.number_format((int) ($amount), 0, ',', '.'); ?>");
+        // Registered lazily: resolving the compiler at boot needs the view
+        // cache dir, which does not exist while the image is being built.
+        $this->callAfterResolving('blade.compiler', function (BladeCompiler $blade) {
+            $blade->directive('rupiah', fn ($amount) => "<?php echo 'Rp '.number_format((int) ($amount), 0, ',', '.'); ?>");
+        });
 
         // Number of items in the session cart, for the header badge.
         View::composer('layouts.app', function ($view) {
