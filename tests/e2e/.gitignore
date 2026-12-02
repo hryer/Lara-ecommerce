@@ -3,3 +3,5 @@ test-results/
 playwright-report/
 screenshots-out/
 _run.log
+_shots.log
+_proxy.log

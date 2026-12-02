@@ -28,7 +28,9 @@ async function check(page, path, status) {
   expect(await brokenImages(page), `broken images on /${path}`).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, `horizontal overflow on /${path}`).toBeLessThanOrEqual(0);
-  expect(problems, `problems on /${path}`).toEqual([]);
+  // An error page logs its own status as a console error; that one is expected.
+  const own = `status of ${status} `;
+  expect(problems.filter((m) => status < 400 || !m.includes(own)), `problems on /${path}`).toEqual([]);
 }
 
 test.describe('guest pages', () => {
@@ -55,8 +57,10 @@ test('mobile menu opens and shows the main links', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'mobile only');
   await page.goto('');
   const toggle = page.getByRole('button', { name: 'Menu' });
-  await expect(page.getByRole('link', { name: 'Store', exact: true }).first()).toBeHidden();
+  const nav = page.locator('#site-nav');
+  await expect(nav).toBeHidden();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#site-nav').getByRole('link', { name: 'Store', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Store', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Log in' })).toBeVisible();
 });

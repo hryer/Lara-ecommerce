@@ -82,7 +82,7 @@ body {
   font: 400 var(--fs-md)/1.55 var(--f-body);
   -webkit-font-smoothing: antialiased;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; line-height: 1.15; margin: 0 0 var(--s-3); letter-spacing: -.01em; }
 h1 { font-size: var(--fs-3xl); }
 h2 { font-size: var(--fs-2xl); }
@@ -189,7 +189,8 @@ main { flex: 1; padding: var(--s-6) 0 var(--s-8); }
   .admin-shell { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
   .admin-side { position: static; padding: var(--s-2); }
   .admin-side h2 { display: none; }
-  .admin-side nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .admin-side nav { flex-direction: row; flex-wrap: wrap; }
+  .admin-side a { padding: var(--s-2); }
 }
 
 /* page header */
@@ -234,9 +235,9 @@ main { flex: 1; padding: var(--s-6) 0 var(--s-8); }
 
 /* forms */
 .form { display: grid; gap: var(--s-5); }
-.form-grid { display: grid; gap: var(--s-5); grid-template-columns: 1fr; }
+.form-grid { display: grid; gap: var(--s-5); grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 640px) { .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
-.field { display: grid; gap: var(--s-2); min-width: 0; }
+.field { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
 .field > label, .label { font-weight: 600; font-size: var(--fs-sm); color: var(--c-text); }
 .hint { color: var(--c-subtle); font-size: var(--fs-xs); }
 input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search], input[type=file], select, textarea {
@@ -289,6 +290,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .game-card .cover { aspect-ratio: 16/9; background: var(--c-surface-2); overflow: hidden; }
 .game-card .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
 .game-card:hover .cover img { transform: scale(1.04); }
+.game-card .tag { align-self: flex-start; }
 .game-card .body { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4); flex: 1; }
 .game-card h3 { font-size: var(--fs-lg); margin: 0; }
 .game-card h3 a { color: var(--c-text); }
