@@ -54,6 +54,9 @@ class GameTableSeeder extends Seeder
         if ($member) {
             $transaction = new Transaction();
             $transaction->user_id = $member->id;
+            // The demo keeps the year the store was made: date the sample order in 2017.
+            $transaction->created_at = '2017-06-14 19:32:00';
+            $transaction->updated_at = '2017-06-14 19:32:00';
             $transaction->save();
             $transaction->games()->attach($ids['Outlast II'], ['quantity' => 1]);
             $transaction->games()->attach($ids['Balloon Drift'], ['quantity' => 2]);
