@@ -111,7 +111,7 @@
                 <a href="{{ url('/register') }}">Create account</a>
             @endauth
         </nav>
-        <p class="mb-0">&copy; 2017&ndash;{{ date('Y') }} Orizin. A demo store: no real payments.</p>
+        <p class="mb-0">&copy; 2017 Orizin. A demo store: no real payments.</p>
     </div>
 </footer>
 
