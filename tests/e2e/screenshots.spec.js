@@ -104,11 +104,11 @@ test('member pages', async ({ page }, testInfo) => {
   await visit(page, testInfo, 'game-detail', 'detail/1');
 
   await page.fill('#quantity', '2');
-  await page.locator('form[action$="/cart"] button[type=submit]').click();
+  await page.locator('form[action$="/cart"] button:not([type=button])').click();
   await page.waitForLoadState('load');
   await page.goto('detail/8');
   await page.fill('#quantity', '1');
-  await page.locator('form[action$="/cart"] button[type=submit]').click();
+  await page.locator('form[action$="/cart"] button:not([type=button])').click();
   await page.waitForLoadState('load');
   await visit(page, testInfo, 'member-cart', 'cart');
 

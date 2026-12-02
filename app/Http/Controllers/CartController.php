@@ -61,7 +61,9 @@ class CartController extends Controller
         }
         $request->session()->put('cart', $cart);
 
-        return back();
+        $game = Game::find($request->game_id);
+
+        return back()->with('status', '"'.$game->name.'" × '.(int) $request->quantity.' added to your cart.');
     }
 
     public function delete($id, Request $request){
@@ -75,6 +77,6 @@ class CartController extends Controller
 
         $request->session()->put('cart', $cart);
 
-        return back();
+        return back()->with('status', 'Item removed from your cart.');
     }
 }

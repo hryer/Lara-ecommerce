@@ -45,7 +45,7 @@ class UserController extends Controller
         ]);
         $user->roles()->attach(Role::where('name','member')->first());
 
-        return redirect('manageuser');
+        return redirect('manageuser')->with('status', 'User '.$user->email.' was created.');
     }
 
     public function profile()
@@ -62,23 +62,25 @@ class UserController extends Controller
         $rules = [
             'name' => 'required|min:5|max:255',
             'dob' => 'required|date|before:-12 years',
-            'pp' => 'required|'.self::IMAGE_RULE,
+            // Optional: keep the current picture when none is uploaded.
+            'pp' => 'nullable|'.self::IMAGE_RULE,
         ];
 
-        //validasi
         $validation = Validator::make($r->all(), $rules);
 
         if($validation->fails()){
-            return redirect()->back()->withErrors($validation);
+            return redirect()->back()->withErrors($validation)->withInput();
         }
         $user = Auth::User();
 
         $user->name = $r->name;
         $user->dob = $r->dob;
-        $user->pp = $this->storePicture($r->file('pp'), 'users');
+        if ($r->hasFile('pp')) {
+            $user->pp = $this->storePicture($r->file('pp'), 'users');
+        }
         $user->save();
 
-        return redirect('/profile');
+        return redirect('/profile')->with('status', 'Your profile was saved.');
 
     }
 
@@ -95,7 +97,7 @@ class UserController extends Controller
         $user->roles()->detach();
         $user->delete();
 
-        return back();
+        return back()->with('status', 'User '.$user->email.' was deleted.');
     }
 
     public function viewUpdate($id)
@@ -113,11 +115,12 @@ class UserController extends Controller
 
         $r->validate([
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
-            'password' => 'required|min:5|alpha_num|confirmed',
+            // Optional on edit: leave empty to keep the current password / picture.
+            'password' => 'nullable|min:5|alpha_num|confirmed',
             'name' => 'required|max:255|min:5',
             'dob' => 'required|date|before:-12 years',
             'role' => 'required|in:member,admin',
-            'pp' => 'required|'.self::IMAGE_RULE,
+            'pp' => 'nullable|'.self::IMAGE_RULE,
         ]);
 
         $demo = $this->isDemoAccount($user);
@@ -125,19 +128,27 @@ class UserController extends Controller
         // Keep the public demo logins working: their email, password and role are fixed.
         if (!$demo) {
             $user->email = $r->email;
-            $user->password = bcrypt($r->password);
+            if ($r->filled('password')) {
+                $user->password = bcrypt($r->password);
+            }
             $user->role = $r->role;
         }
         $user->name = $r->name;
         $user->dob = $r->dob;
-        $user->pp = $this->storePicture($r->file('pp'), 'users');
+        if ($r->hasFile('pp')) {
+            $user->pp = $this->storePicture($r->file('pp'), 'users');
+        }
         $user->save();
 
         if (!$demo) {
             $user->roles()->sync(Role::where('name', $user->role)->pluck('id'));
         }
 
-        return redirect ('manageuser')->with('error', $demo ? 'Demo account: email, password and role were left unchanged.' : null);
+        if ($demo) {
+            return redirect('manageuser')->with('error', 'Demo account: name, birth date and picture were saved; email, password and role were left unchanged.');
+        }
+
+        return redirect('manageuser')->with('status', 'User '.$user->email.' was updated.');
 
     }
 
@@ -159,7 +170,7 @@ class UserController extends Controller
         $user->role = $r['role_admin'] ? 'admin' : 'member';
         $user->save();
 
-        return redirect()->back();
+        return redirect()->back()->with('status', 'Roles of '.$user->email.' were updated.');
     }
 
 }
