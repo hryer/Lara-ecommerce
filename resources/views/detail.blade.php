@@ -1,73 +1,64 @@
 @extends('layouts.app')
 
+@section('title', $game->name)
+
 @section('content')
-    <div class="container">
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <div class="panel panel-default">
-                    <div class="panel-heading text-capitalize">{{ $game->name }}</div>
-                    <div class="panel-body text-capitalize">
-                        <div class="text-center">
-                            <img src="{{asset($game->picture)}}" width="40%">
-                        </div>
-                        <dl class="dl-horizontal" style="padding-left: 26%;">
-                            <dt>Price</dt>
-                            <dd>{{ $game->price }}</dd>
-                            <dt>Genre</dt>
-                            <dd>{{ $game->genre->name }}</dd>
-                            <dt>Rating</dt>
-                            {{--@if($rate != NULL)--}}
-                                {{--<dd>{{  $rate->rating }}</dd>--}}
-                            {{--@else--}}
-                                {{--<dd> - </dd>--}}
-                            {{--@endif@if($rate != NULL)--}}
-                                {{--<dd>{{  $rate->rating }}</dd>--}}
-                            {{--@else--}}
-                                {{--<dd> - </dd>--}}
-                            {{--@endif--}}
-                            <dd> - </dd>
-                        </dl>
-                        {{--<form method="POST" action="/addRate" enctype="multipart/form-data">--}}
-                            {{--<input type="hidden" name="_token" value="{{ csrf_token() }}">--}}
-                            {{--<input type="hidden" name="id" value="{{$game->id}}">--}}
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="{{ url('/store') }}">Store</a><span aria-hidden="true">/</span>
+        @if ($game->genre)
+            <a href="{{ url('/store').'?'.http_build_query(['by' => 'genre', 'search' => $game->genre->name]) }}">{{ $game->genre->name }}</a><span aria-hidden="true">/</span>
+        @endif
+        <span aria-current="page">{{ $game->name }}</span>
+    </nav>
 
-                            {{--<select name="rating" id="rating" class="form-control" width="20">--}}
-                                {{--<option value="1">1</option>--}}
-                                {{--<option value="2">2</option>--}}
-                                {{--<option value="3">3</option>--}}
-                                {{--<option value="4">4</option>--}}
-                                {{--<option value="5">5</option>--}}
-                            {{--</select>--}}
+    <div class="detail">
+        <div class="detail-media">
+            <img src="{{ asset($game->picture) }}" alt="Cover art for {{ $game->name }}" width="1280" height="720">
+        </div>
 
-                            {{--<input type="submit" class="btn btn-primary" value="rate">--}}
-                        {{--</form>--}}
+        <div class="buy-box panel">
+            @if ($game->genre)<span class="tag">{{ $game->genre->name }}</span>@endif
+            <h1 class="mt-0" style="margin-top: var(--s-3)">{{ $game->name }}</h1>
+            <p class="price price-lg">@rupiah($game->price)</p>
 
-                        <br>
+            <dl class="facts">
+                <dt>Release date</dt>
+                <dd>{{ \Illuminate\Support\Carbon::parse($game->rdate)->format('j F Y') }}</dd>
+                <dt>Genre</dt>
+                <dd>{{ $game->genre?->name ?? '—' }}</dd>
+                <dt>Platform</dt>
+                <dd>PC · digital key</dd>
+            </dl>
 
-
-                        <div style="margin-top: 20px;">
-                            <form class="form-horizontal" method="POST" action="{{ url('/cart') }}">
-                                {{ csrf_field() }}
-                                <input type="hidden" name="game_id" value="{{ $game->id }}">
-                                <div class="form-group{{ $errors->has('quantity') ? ' has-error' : '' }}">
-                                    <label for="quantity" class="col-md-2 control-label" style="padding-left: 61px;">Quantity</label>
-
-                                    <div class="col-md-2">
-                                        <input id="quantity" type="number" class="form-control" name="quantity">
-                                    </div>
-                                    <button class="btn btn-primary col-md-7">Add to Cart</button>
-                                    @if ($errors->has('quantity'))
-                                        <span class="help-block col-md-12 text-center">
-                                    <strong>{{ $errors->first('quantity') }}</strong>
-                                </span>
-                                    @endif
-                                </div>
-                            </form>
-                        </div>
-
+            <form method="POST" action="{{ url('/cart') }}" class="form">
+                {{ csrf_field() }}
+                <input type="hidden" name="game_id" value="{{ $game->id }}">
+                <div class="qty-row">
+                    <div class="field {{ $errors->has('quantity') ? 'has-error' : '' }}">
+                        <label for="quantity">Quantity</label>
+                        <input id="quantity" type="number" name="quantity" value="{{ old('quantity', 1) }}" min="1" max="1000" inputmode="numeric" required @error('quantity') aria-invalid="true" aria-describedby="quantity-error" @enderror>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
+                        Add to cart
+                    </button>
                 </div>
-            </div>
+                @include('partials.field-error', ['name' => 'quantity'])
+            </form>
+            <p class="hint" style="margin: var(--s-4) 0 0">Buying more than one copy? Extra keys can be gifted to friends.</p>
         </div>
     </div>
-    </div>
+
+    @if ($related->isNotEmpty())
+        <section class="section" aria-labelledby="related-title" style="margin-top: var(--s-7)">
+            <div class="section-head">
+                <h2 id="related-title">More {{ $game->genre?->name }} games</h2>
+            </div>
+            <div class="game-grid">
+                @foreach ($related as $g)
+                    @include('partials.game-card', ['g' => $g])
+                @endforeach
+            </div>
+        </section>
+    @endif
 @endsection

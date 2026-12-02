@@ -12,7 +12,7 @@ class GenreController extends Controller
 {
     public function manageGenre()
     {
-        $genres = Genre::all();
+        $genres = Genre::withCount('games')->orderBy('name')->get();
 
         return view('managegenre')->with(
             ['genres' => $genres]
@@ -33,7 +33,7 @@ class GenreController extends Controller
         $validation = Validator::make($r->all(), $rules);
 
         if($validation->fails()){
-            return redirect()->back()->withErrors($validation);
+            return redirect()->back()->withErrors($validation)->withInput();
         }
 
         $genre = new Genre();
@@ -42,7 +42,7 @@ class GenreController extends Controller
 
         $genre->save();
 
-        return redirect('managegenre');
+        return redirect('managegenre')->with('status', 'Genre "'.$genre->name.'" was added.');
 
     }
 
@@ -62,7 +62,7 @@ class GenreController extends Controller
         ]);
 
         if($validation->fails()){
-            return redirect()->back()->withErrors($validation);
+            return redirect()->back()->withErrors($validation)->withInput();
         }
 
         $genre = Genre::findOrFail($id);
@@ -71,7 +71,7 @@ class GenreController extends Controller
 
         $genre->save();
 
-        return redirect ('managegenre');
+        return redirect('managegenre')->with('status', 'Genre "'.$genre->name.'" was updated.');
     }
 
     public function delete($id)
@@ -85,6 +85,6 @@ class GenreController extends Controller
 
         $genre->delete();
 
-        return redirect('managegenre');
+        return redirect('managegenre')->with('status', 'Genre "'.$genre->name.'" was deleted.');
     }
 }

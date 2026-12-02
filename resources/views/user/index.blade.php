@@ -1,55 +1,44 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-    <div class="container-fluid" >
-        <div class="row">
-            <div class="col-md-12">
-                <h2>Manage Users</h2>
-            </div>
-            @if (session('error'))
-                <div class="col-sm-12"><div class="alert alert-warning">{{ session('error') }}</div></div>
-            @endif
-            <div class="col-sm-12">
-                <a  class="btn btn-success" href="{{url('/newuser')}}"><h4>Add New User</h4></a>
-            </div>
-            <table class="table">
+@section('title', 'Users')
+
+@section('admin')
+    <div class="page-head">
+        <div><h1>Users</h1><p>{{ $users->count() }} {{ \Illuminate\Support\Str::plural('account', $users->count()) }}. Tick the roles and press “Save roles” to change them.</p></div>
+        <a class="btn btn-primary" href="{{ url('/newuser') }}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add user</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table responsive">
+            <thead>
+                <tr><th>User</th><th>Date of birth</th><th>Member</th><th>Admin</th><th class="actions"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+            @foreach ($users as $u)
                 <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Date of Birth</th>
-                    <th>Picture</th>
-                    <th>Member</th>
-                    <th>Admin</th>
-
-
-                    <th>Action</th>
-                </tr>
-                @php $i = 1; @endphp
-
-                @foreach($users as $u)
-                    <form action="{{ url('/assignRole') }}" method="post">
-
-                    <tr>
-                        <td>{{ $i++ }}</td>
-                        <td>{{$u->name}}</td>
-                        <td>{{$u->email}}</td>
-                        <td>{{$u->dob}}</td>
-                        <td>{{$u->pp}}</td>
-                        <input type="hidden" name="email" value="{{ $u->email }}">
-                        <td><input type="checkbox" {{ $u->hasRole('Member') ? 'checked' : '' }} name="role_member"></td>
-                        <td><input type="checkbox" {{ $u->hasRole('Admin') ? 'checked' : '' }} name="role_admin"></td>
-                        <td>
+                    <td class="cell-main">
+                        <div class="cell-title">
+                            <img class="avatar" src="{{ asset($u->pp) }}" alt="">
+                            <div><strong>{{ $u->name }}</strong><span>{{ $u->email }}</span></div>
+                        </div>
+                    </td>
+                    <td data-label="Born">{{ \Illuminate\Support\Carbon::parse($u->dob)->format('j M Y') }}</td>
+                    <td data-label="Member"><label class="check"><input type="checkbox" form="role-{{ $u->id }}" name="role_member" {{ $u->hasRole('Member') ? 'checked' : '' }}><span class="sr-only">Member role for {{ $u->name }}</span></label></td>
+                    <td data-label="Admin"><label class="check"><input type="checkbox" form="role-{{ $u->id }}" name="role_admin" {{ $u->hasRole('Admin') ? 'checked' : '' }}><span class="sr-only">Admin role for {{ $u->name }}</span></label></td>
+                    <td class="actions">
+                        <form id="role-{{ $u->id }}" action="{{ url('/assignRole') }}" method="post">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-warning" value="submit">Change Role</button>
-                            <a class="btn btn-danger" href="{{url('/deleteUser/'.$u->id)}}">Delete</a>
-                            <a class="btn btn-primary" href="{{url('/editUser/'.$u->id)}}">Update</a>
-                        </td>
-                    </tr>
-                    </form>
-                @endforeach
-
-            </table>
-        </div>
+                            <input type="hidden" name="email" value="{{ $u->email }}">
+                        </form>
+                        <div class="btn-row">
+                            <button type="submit" form="role-{{ $u->id }}" class="btn btn-sm">Save roles</button>
+                            <a class="btn btn-sm" href="{{ url('/editUser/'.$u->id) }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit</a>
+                            <a class="btn btn-sm btn-danger" href="{{ url('/deleteUser/'.$u->id) }}" data-confirm="Delete the account of {{ $u->name }} ({{ $u->email }}) and all of their orders?"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
     </div>
 @endsection

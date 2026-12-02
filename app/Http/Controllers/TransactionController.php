@@ -29,14 +29,14 @@ class TransactionController extends Controller
 
         session()->forget('cart');
 
-        return back();
+        return redirect('myGame')->with('status', 'Thanks for your order! Your games are now in your library.');
     }
 
     public function index(Request $request){
 
         $action = $request->action;
 
-        $transactions = Transaction::with('user')->get();
+        $transactions = Transaction::with('user', 'games')->orderBy('id', 'desc')->get();
 
         return view('transaction.index', compact('action', 'transactions'));
     }
@@ -44,7 +44,7 @@ class TransactionController extends Controller
     public function myGame(Request $request){
         $action = $request->action;
 
-        $transactions = Transaction::where('user_id', Auth::user()->id)->get();
+        $transactions = Transaction::with('games.genre')->where('user_id', Auth::user()->id)->orderBy('id', 'desc')->get();
 
         return view('transaction.user', compact('action', 'transactions'));
     }
@@ -54,12 +54,12 @@ class TransactionController extends Controller
         $transaction = Transaction::findOrFail($id);
         $transaction->delete();
 
-        return back();
+        return redirect('transaction')->with('status', 'Transaction #'.$id.' was deleted.');
     }
 
     public function detail($id){
 
-        $transaction = Transaction::findOrFail($id);
+        $transaction = Transaction::with('user', 'games')->findOrFail($id);
 
         return view('transaction.detail', compact('transaction'));
     }

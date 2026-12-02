@@ -23,6 +23,6 @@ class CheckRole
         if (!$roles || $request->user()->hasAnyRole($roles)) {
             return $next($request);
         }
-        return response("Ga boleh masuk gan", 403);
+        abort(403, 'You do not have access to this page.');
     }
 }

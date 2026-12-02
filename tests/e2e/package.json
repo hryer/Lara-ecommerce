@@ -1,0 +1,13 @@
+{
+  "name": "orizin-e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests and screenshot walker for the Orizin game store",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "screenshots": "playwright test --config=screenshots.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

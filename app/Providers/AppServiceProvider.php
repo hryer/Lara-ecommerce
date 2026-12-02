@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
+use Illuminate\View\Compilers\BladeCompiler;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,7 +38,24 @@ class AppServiceProvider extends ServiceProvider
         // Pagination links: build them from the (prefixed) root URL too.
         Paginator::currentPathResolver(fn () => url()->current());
 
-        // The views were written for Bootstrap 3.
-        Paginator::useBootstrapThree();
+        // Pagination markup that matches the Orizin stylesheet.
+        Paginator::defaultView('pagination::orizin');
+        Paginator::defaultSimpleView('pagination::orizin');
+
+        // @rupiah($amount) -> "Rp 299.000"
+        // Registered lazily: resolving the compiler at boot needs the view
+        // cache dir, which does not exist while the image is being built.
+        $this->callAfterResolving('blade.compiler', function (BladeCompiler $blade) {
+            $blade->directive('rupiah', fn ($amount) => "<?php echo 'Rp '.number_format((int) ($amount), 0, ',', '.'); ?>");
+        });
+
+        // Number of items in the session cart, for the header badge.
+        View::composer('layouts.app', function ($view) {
+            $count = 0;
+            foreach ((array) session('cart', []) as $line) {
+                $count += (int) ($line['quantity'] ?? 0);
+            }
+            $view->with('cartCount', $count);
+        });
     }
 }

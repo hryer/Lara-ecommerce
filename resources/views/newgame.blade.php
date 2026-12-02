@@ -1,106 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-    <div class="container">
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <div class="panel panel-default">
-                    <div class="panel-heading">Game</div>
-                    <div class="panel-body">
-                        <form enctype="multipart/form-data" class="form-horizontal" role="form" method="POST" action="{{ url('/insertgame') }}">
-                            {{ csrf_field() }}
+@section('title', 'New game')
 
-                            <div class="form-group{{ $errors->has('name') ? ' has-error' : '' }}">
-                                <label for="name">Game Name</label>
-                                <div class="row"></div>
-                                <div class="col-md-2"></div>
-                                <div class="col-md-8">
-                                    <input id="name" type="text" class="form-control" name="name" placeholder="Type here ..." autofocus required>
-
-                                    @if ($errors->has('name'))
-                                        <span class="help-block">
-                                        <strong>{{ $errors->first('name') }}</strong>
-                                    </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group{{ $errors->has('price') ? ' has-error' : '' }}">
-                                <label for="price">Price</label>
-                                <div class="row"></div>
-                                <div class="col-md-2"></div>
-                                <div class="col-md-8">
-                                    <input id="price" type="text" class="form-control" name="price" placeholder="Type here ..." required>
-
-                                    @if ($errors->has('price'))
-                                        <span class="help-block">
-                                        <strong>{{ $errors->first('price') }}</strong>
-                                    </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group{{ $errors->has('rdate') ? ' has-error' : '' }}">
-                                <label for="dob">Release Date</label>
-                                <div class="row"></div>
-                                <div class="col-md-2"></div>
-                                <div class="col-md-8">
-                                    <input id="rdate" type="date" class="form-control" name="rdate" required >
-
-                                    @if ($errors->has('rdate'))
-                                        <span class="help-block">
-                                        <strong>{{ $errors->first('rdate') }}</strong>
-                                    </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group{{ $errors->has('genre') ? ' has-error' : '' }}">
-                                <label for="genre">Genre</label>
-                                <div class="row"></div>
-                                <div class="col-md-2"></div>
-                                <div class="col-md-8">
-                                    <select name="genre" id="genre" required>
-                                        @foreach($genres as $genre)
-                                            <option value="{{$genre->id}}">{{$genre->name}}</option>
-
-                                        @endforeach
-                                    </select>
-
-                                    @if ($errors->has('genre'))
-                                        <span class="help-block">
-                                        <strong>{{ $errors->first('genre') }}</strong>
-                                    </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group{{ $errors->has('rdate') ? ' has-error' : '' }}">
-                                <label for="picture">Picture</label>
-                                <div class="row"></div>
-                                <div class="col-md-2"></div>
-                                <div class="col-md-8">
-                                    <input id="picture" type="file" class="form-control" name="picture" required>
-
-                                    @if ($errors->has('picture'))
-                                        <span class="help-block">
-                                        <strong>{{ $errors->first('picture') }}</strong>
-                                    </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <div class="col-md-4 col-md-offset-2">
-                                    <button type="submit" class="btn btn-primary">
-                                        Insert
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+@section('admin')
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url('/managegame') }}">Games</a><span aria-hidden="true">/</span><span aria-current="page">New</span></nav>
+    <div class="page-head"><div><h1>New game</h1><p>Add a game to the store catalogue.</p></div></div>
+    <div class="panel panel-medium">
+        @include('game.form', ['game' => null, 'action' => url('/insertgame'), 'submit' => 'Add game'])
     </div>
 @endsection

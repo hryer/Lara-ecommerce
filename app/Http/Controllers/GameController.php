@@ -4,21 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Game;
 use App\Models\Genre;
-use App\Models\Rating;
 use Illuminate\Http\Request;
 
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class GameController extends Controller
 {
     public function index()
     {
-        $lowestPrice = Game::take(4)->orderBy('price','asc')->get();
+        $lowestPrice = Game::with('genre')->take(4)->orderBy('price','asc')->get();
+        $newest = Game::with('genre')->orderBy('rdate', 'desc')->take(4)->get();
+        $featured = $newest->first();
+        $genres = Genre::withCount('games')->orderBy('name')->get();
 
-        return view('index')->with(
-            ['lowestPrice' => $lowestPrice]
-        );
+        return view('index', compact('lowestPrice', 'newest', 'featured', 'genres'));
     }
 
     public function store(Request $request)
@@ -27,32 +26,28 @@ class GameController extends Controller
 
         $itemPerPage = 6;
 
-        $games = Game::paginate($itemPerPage);
-        $genres = Genre::all();
+        $genres = Genre::withCount('games')->orderBy('name')->get();
         $search = (string) $request->input('search', '');
+        $by = in_array($request->by, ['name', 'genre'], true) ? $request->by : null;
 
-        if(isset($request->by)){
-            if($request->by == 'name'){
-                $games = Game::where('name', 'like', "%$search%")->paginate($itemPerPage);
-            }
-            else if($request->by == 'genre'){
-                $genreIds = Genre::where('name','like', "%$search%")->pluck('id');
-                $games = Game::whereIn('genre_id', $genreIds)->paginate($itemPerPage);
-            }
+        $query = Game::with('genre')->orderBy('name');
+        if ($by === 'name') {
+            $query->where('name', 'like', "%$search%");
+        } elseif ($by === 'genre') {
+            $query->whereIn('genre_id', Genre::where('name', 'like', "%$search%")->pluck('id'));
         }
-        return view('store', compact('games', 'action','genres'));
+        $games = $query->paginate($itemPerPage);
+
+        return view('store', compact('games', 'action', 'genres', 'search', 'by'));
 
     }
 
     public function detail($id){
-        $game = Game::findOrFail($id);
-//        $rate = Rating::where("game_id","=",$id)->avg("rating");
-//
-//        if($rate == null){
-            return view('detail', compact('game'));
-//        }else{
-//            return view('detail', compact('game','rate'));
-//        }
+        $game = Game::with('genre')->findOrFail($id);
+        $related = Game::with('genre')->where('genre_id', $game->genre_id)
+            ->where('id', '!=', $game->id)->take(3)->get();
+
+        return view('detail', compact('game', 'related'));
     }
 
     public function newGame()
@@ -63,7 +58,7 @@ class GameController extends Controller
 
     public function manageGame()
     {
-        $games = Game::all();
+        $games = Game::with('genre')->orderBy('name')->get();
 
         return view('managegame')->with(
             ['games' => $games]
@@ -95,7 +90,7 @@ class GameController extends Controller
         $game->picture = $this->storePicture($r->file('picture'), 'games');
         $game->save();
 
-        return redirect('managegame');
+        return redirect('managegame')->with('status', 'Game "'.$game->name.'" was added.');
 
     }
 
@@ -135,7 +130,7 @@ class GameController extends Controller
 
         $game->save();
 
-        return redirect ('managegame');
+        return redirect('managegame')->with('status', 'Game "'.$game->name.'" was updated.');
     }
 
     public function delete($id)
@@ -144,17 +139,7 @@ class GameController extends Controller
 
         $game->delete();
 
-        return redirect('managegame');
+        return redirect('managegame')->with('status', 'Game "'.$game->name.'" was deleted.');
     }
-
-//    public function addRate(Request $r){
-//        $rates = new Rating();
-//        $rates->user_id = Auth::user()->id;
-//        $rates->rating = $r->input("rating");
-//        $rates->game_id = $r->input("id");
-//        $rates->save();
-//
-//        return redirect()->back();
-//    }
 
 }
