@@ -120,7 +120,7 @@
     <p data-confirm-text></p>
     <div class="btn-row">
         <button type="button" class="btn" data-confirm-cancel>Cancel</button>
-        <a class="btn btn-primary" href="#" data-confirm-go>Delete</a>
+        <a class="btn btn-danger-solid" href="#" data-confirm-go>Delete</a>
     </div>
 </dialog>
 

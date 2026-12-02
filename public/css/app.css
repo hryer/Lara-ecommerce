@@ -220,6 +220,8 @@ main { flex: 1; padding: var(--s-6) 0 var(--s-8); }
 .btn-ghost:hover { color: var(--c-text); }
 .btn-danger { --btn-bg: transparent; --btn-fg: var(--c-danger); --btn-border: rgb(255 107 120 / .45); }
 .btn-danger:hover { background: var(--c-danger-bg); }
+.btn-danger-solid { --btn-bg: var(--c-danger); --btn-fg: #2a0509; --btn-border: var(--c-danger); }
+.btn-danger-solid:hover { background: #ff8a95; border-color: #ff8a95; }
 .btn-lg { min-height: 48px; padding: 0 var(--s-5); font-size: var(--fs-md); border-radius: var(--r-md); }
 .btn-sm { min-height: 32px; padding: 0 var(--s-3); font-size: var(--fs-xs); }
 .btn-icon { width: 40px; padding: 0; }
