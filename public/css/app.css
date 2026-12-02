@@ -115,7 +115,7 @@ main { flex: 1; padding: var(--s-6) 0 var(--s-8); }
 .brand:hover { color: var(--c-text); text-decoration: none; }
 .brand-mark { width: 30px; height: 30px; }
 .brand b { color: var(--c-accent); }
-.nav-toggle { display: none; }
+.site-header .nav-toggle { display: none; }
 .site-nav { display: flex; align-items: center; gap: var(--s-1); flex: 1; }
 .site-nav a.nav-link {
   color: var(--c-muted); font-weight: 500; font-size: var(--fs-sm);
@@ -125,7 +125,7 @@ main { flex: 1; padding: var(--s-6) 0 var(--s-8); }
 .site-nav a.nav-link[aria-current="page"] { color: var(--c-text); background: var(--c-surface-2); box-shadow: inset 0 -2px 0 var(--c-accent); }
 .nav-search { margin-left: auto; position: relative; width: min(280px, 100%); }
 .nav-search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--c-subtle); pointer-events: none; }
-.nav-search input { padding-left: 38px; height: 40px; border-radius: var(--r-pill); background: var(--c-surface); }
+.nav-search input[type=search] { padding-left: 40px; height: 40px; border-radius: var(--r-pill); background: var(--c-surface); }
 .nav-actions { display: flex; align-items: center; gap: var(--s-2); }
 .cart-link { position: relative; }
 .badge-count {
@@ -154,7 +154,7 @@ main { flex: 1; padding: var(--s-6) 0 var(--s-8); }
 .avatar-lg { width: 112px; height: 112px; border: 3px solid var(--c-surface); box-shadow: 0 0 0 2px var(--c-accent); }
 
 @media (max-width: 899px) {
-  .nav-toggle { display: inline-flex; margin-left: auto; }
+  .site-header .nav-toggle { display: inline-flex; margin-left: auto; }
   .site-header .container { flex-wrap: wrap; }
   .site-nav {
     display: none; order: 10; flex-basis: 100%; flex-direction: column; align-items: stretch;
@@ -259,7 +259,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .form-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; padding-top: var(--s-2); }
 .input-prefix { position: relative; }
 .input-prefix span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--c-subtle); font-size: var(--fs-sm); pointer-events: none; }
-.input-prefix input { padding-left: 44px; }
+.input-prefix input[type=number] { padding-left: 44px; }
 .current-pic { display: flex; align-items: center; gap: var(--s-3); color: var(--c-muted); font-size: var(--fs-sm); }
 .current-pic img { width: 96px; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--c-border); }
 .current-pic img.round { width: 56px; aspect-ratio: 1; border-radius: 50%; }

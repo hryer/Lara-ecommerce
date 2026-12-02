@@ -62,7 +62,7 @@
                 <div class="empty">
                     <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
                     <h2>No games found</h2>
-                    <p>Nothing matches “{{ $search }}”. Check the spelling or browse all games instead.</p>
+                    <p>@if ($search !== '') Nothing matches “{{ $search }}”. Check the spelling or browse all games instead. @else The catalogue is empty right now. @endif</p>
                     <a class="btn btn-primary" href="{{ url('/store') }}">Show all games</a>
                 </div>
             @else
