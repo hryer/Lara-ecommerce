@@ -9,7 +9,7 @@ storage/framework/views/*
 storage/framework/cache/*
 storage/app/public/*
 public/storage
-public/games/GoldenGate.zip
+tests
 **/Thumbs.db
 Dockerfile
 README.md

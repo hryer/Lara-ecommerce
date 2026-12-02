@@ -1,41 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('content')
-    <div class="container">
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <div class="panel panel-default">
-                    <div class="panel-heading">Update Genre</div>
-                    <div class="panel-body">
-                        <form class="form-horizontal" role="form" method="POST" action="{{ url('/updategenre/'.$genre->id) }}">
-                            {{ csrf_field() }}
+@section('title', 'Edit '.$genre->name)
 
-                            <div class="form-group{{ $errors->has('name') ? ' has-error' : '' }}">
-                                <label for="name">Game Name</label>
-                                <div class="row"></div>
-                                <div class="col-md-2"></div>
-                                <div class="col-md-8">
-                                    <input id="name" type="text" class="form-control" name="name" value="{{$genre->name}}" autofocus required>
-
-                                    @if ($errors->has('name'))
-                                        <span class="help-block">
-                                        <strong>{{ $errors->first('name') }}</strong>
-                                    </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <div class="col-md-4 col-md-offset-2">
-                                    <button type="submit" class="btn btn-primary">
-                                        Update
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+@section('admin')
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url('/managegenre') }}">Genres</a><span aria-hidden="true">/</span><span aria-current="page">{{ $genre->name }}</span></nav>
+    <div class="page-head"><div><h1>Edit genre</h1><p>{{ $genre->name }}</p></div></div>
+    <div class="panel panel-narrow" style="margin: 0">
+        @include('genre.form', ['action' => url('/updategenre/'.$genre->id), 'submit' => 'Save changes'])
     </div>
 @endsection

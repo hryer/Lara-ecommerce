@@ -207,10 +207,3 @@ Route::post('/assignRole',[
     'middleware' => 'roles',
     'roles' => ['admin']
 ]);
-
-// Rating was disabled by the original authors (GameController@addRate is commented out).
-// Route::post('/addRate',[
-//     'uses' => 'App\\Http\\Controllers\\GameController@addRate',
-//     'middleware' => 'roles',
-//     'roles' => ['admin','member']
-// ]);
